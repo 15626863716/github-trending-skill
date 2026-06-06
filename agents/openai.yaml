@@ -1,0 +1,5 @@
+interface:
+  display_name: "GitHub Trending"
+  short_description: "Query GitHub trending repos with AI-first ranking, keyword filters, personas, and HTML rankings"
+  brand_color: "#0969da"
+  default_prompt: "Use $github-trending to show this week's top 10 GitHub trending repos with AI projects first"

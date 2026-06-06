@@ -1,0 +1,41 @@
+name: Weekly GitHub Trending
+
+on:
+  schedule:
+    - cron: "0 2 * * 1"  # Every Monday 02:00 UTC (10:00 CST)
+  workflow_dispatch:      # Manual trigger
+
+permissions:
+  contents: write
+
+jobs:
+  trending:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch trending
+        run: |
+          python scripts/trending.py --top 20 --ai-first --recommend --growth --history \
+            --json --save trending_raw.json \
+            --template card --save output/trending.txt
+
+      - name: Generate webpage
+        run: |
+          python scripts/generate_webpage.py --input trending_raw.json --output docs/index.html --top 20
+
+      - name: Generate RSS
+        run: |
+          python scripts/rss_feed.py --input trending_raw.json --output docs/feed.xml
+
+      - name: Commit & push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/ output/ trending_history.json || true
+          git diff --staged --quiet || git commit -m "?? Weekly trending update $(date +%%Y-%%m-%%d)"
+          git push
