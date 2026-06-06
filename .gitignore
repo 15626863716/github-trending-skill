@@ -1,13 +1,26 @@
+# Build
+*.egg-info/
+dist/
+build/
+__pycache__/
+*.pyc
+*.pyo
+
 # Generated output
-trending_raw.json
-trending.html
-trending_output.txt
+output/
+*.html
+*.json
+*.xml
+.cache/
+.last_check.json
 trending_history.json
 notify_config.json
 schedule_config.json
-feed.xml
-output/
-.cache/
-.last_check.json
-__pycache__/
-*.pyc
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,66 +1,48 @@
 ﻿---
 name: github-trending
 description: |
-  Full-featured GitHub trending query engine with 30+ capabilities.
-  Use when user asks about: GitHub trending, star飙升, 本周热门项目, GitHub排行榜,
-  trending repos, 开源项目推荐, 每周GitHub趋势, 定时推送, 生成排名网页,
-  multi-source trending (Gitee/GitLab), RSS feed, Notion/Feishu export.
-  Also use for: 推送通知, 跨平台定时, 主题聚类, 增量查询, 交互式浏览.
+  OOP GitHub trending query engine with 30+ features, plugin system, multi-source support.
+  Use when user asks: GitHub trending, star飙升, 热门项目, 开源推荐, weekly trending,
+  生成排名页, 定时推送, RSS, Notion export, 多源趋势 (Gitee/GitLab).
 ---
-# GitHub Trending Skill
+# GitHub Trending Skill v3
 
-Full-featured GitHub trending query engine with multi-source support, topic clustering, RSS feeds, Notion/Feishu export, and more.
+Object-oriented GitHub trending engine with plugin extensibility.
 
 ## Quick Start
 
 ```bash
-# Basic with all bells
-python scripts/trending.py --ai-first --template card --recommend --growth --history
-
-# Gitee trending
-python scripts/trending.py --source gitee --top 15
-
-# Clustered by topic
-python scripts/trending.py --cluster --template card
-
-# Only repos since last check (incremental)
-python scripts/trending.py --since-last --ai-first
-
-# Interactive browser
-python scripts/interactive.py
-
-# Full pipeline: fetch -> webpage -> RSS -> notify
-python scripts/trending.py --json --save data.json
-python scripts/generate_webpage.py --input data.json --output trending.html
-python scripts/rss_feed.py --input data.json --output feed.xml
-python scripts/notify.py --channel telegram --input output/trending.txt
+github-trending --ai-first --template card --growth --history
+github-trending --source gitee --top 10
+github-trending --cluster --template card
+github-trending --export html --export-output trending.html
 ```
 
-## Feature Map (30+)
+## Architecture
 
-### Query & Filter
-`--top N`, `--days N`, `--keyword X`, `--lang X`, `--topic X`, `--sort asc/desc`, `--ai-first`, `--source github/gitee/gitlab`, `--query X`, `--since-last`, `--no-cache`
+```
+TrendingEngine ─→ FilterPipeline ─→ Renderer ─→ PersonaManager ─→ Output
+    │                  │                                    │
+    ├─ CacheManager    ├─ AIFilter        ┌─ HTMLExporter   ├─ Notifiers
+    ├─ GitHub API      ├─ KeywordFilter   ├─ RSSExporter    ├─ Exporters
+    ├─ Gitee API       ├─ SortFilter      ├─ NotionExporter └─ PluginLoader
+    └─ GitLab API      └─ SinceLastFilter └─ FeishuExporter
+```
 
-### Display & Style
-`--template compact/card/bullet/table/markdown`, `--persona 活泼/御姐/青年/中二/猫娘/毒舌/极简/token_saver`, `--recommend`, `--growth`, `--history`, `--cluster`
+## Key Features
 
-### Output & Export
-| Script | Purpose |
-|--------|---------|
-| `render.py` | Standalone style renderer |
-| `generate_webpage.py` | HTML page (dark/light mode) |
-| `rss_feed.py` | RSS/Atom XML feed |
-| `export_notion.py` | Push to Notion database |
-| `export_feishu.py` | Push to Feishu bot |
-| `notify.py` | Email / WeChat / Telegram |
-| `interactive.py` | Terminal browser |
+- **--source** github/gitee/gitlab
+- **--lang** filter · **--keyword** search · **--topic** hot-topic
+- **--template** compact/card/bullet/table/markdown
+- **--persona** 活泼/御姐/猫娘/中二/毒舌/极简/token_saver
+- **--growth** · **--history** · **--cluster** · **--since-last**
+- **--export** html/rss/notion/feishu
+- **--notify** email/wechat/telegram
+- **plugins/** drop-in extension system
+- **--list-plugins** · **--interactive**
 
-### Automation
-| Tool | Description |
-|------|-------------|
-| `schedule.py` | Cross-platform scheduler (Win/Mac/Linux) |
-| `Dockerfile` | Containerized deployment |
-| `.github/workflows/trending.yml` | Auto-run weekly, commit static page |
+## Extensibility
 
-### Extensibility
-Edit dicts in `scripts/trending.py`: `PERSONAS`, `DISPLAY_TEMPLATES`, `AI_KEYWORDS`, `TOPIC_CLUSTERS`.
+Custom renderers: subclass `BaseRenderer` in `github_trending/renderer.py`.
+Custom filters: subclass `BaseFilter` in `github_trending/filters.py`.
+Custom plugins: drop `.py` files extending `BasePlugin` in `plugins/`.
